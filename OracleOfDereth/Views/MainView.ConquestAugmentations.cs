@@ -25,7 +25,7 @@ namespace OracleOfDereth
         private void InitConquestAugmentations()
         {
             ConquestAugsText = (HudStaticText)view["ConquestAugsText"];
-            ConquestAugsText.FontHeight = 10;
+            textStyle.SetFontHeight(ConquestAugsText, 10);
             ConquestAugsName = (HudStaticText)view["ConquestAugsName"];
             ConquestAugsLevel = (HudStaticText)view["ConquestAugsLevel"];
             ConquestAugsCost = (HudStaticText)view["ConquestAugsCost"];
@@ -38,7 +38,7 @@ namespace OracleOfDereth
             ConquestAugsList.ClearRows();
 
             ConquestEnlAugsText = (HudStaticText)view["ConquestEnlAugsText"];
-            ConquestEnlAugsText.FontHeight = 10;
+            textStyle.SetFontHeight(ConquestEnlAugsText, 10);
             ConquestEnlAugsName = (HudStaticText)view["ConquestEnlAugsName"];
             ConquestEnlAugsValue = (HudStaticText)view["ConquestEnlAugsValue"];
             ConquestEnlAugsCost = (HudStaticText)view["ConquestEnlAugsCost"];

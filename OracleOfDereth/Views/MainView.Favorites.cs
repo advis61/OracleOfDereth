@@ -61,7 +61,7 @@ namespace OracleOfDereth
         private void InitFavorites()
         {
             FavoritesText = (HudStaticText)view["FavoritesText"];
-            FavoritesText.FontHeight = 10;
+            textStyle.SetFontHeight(FavoritesText, 10);
 
             FavoritesRemove = (HudButton)view["FavoritesRemove"];
             FavoritesRemove.Hit += FavoritesRemove_Hit;

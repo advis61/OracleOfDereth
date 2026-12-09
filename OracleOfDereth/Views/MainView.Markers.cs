@@ -14,7 +14,7 @@ namespace OracleOfDereth
         private void InitMarkers()
         {
             MarkersText = (HudStaticText)view["MarkersText"];
-            MarkersText.FontHeight = 10;
+            textStyle.SetFontHeight(MarkersText, 10);
 
             MarkersRefresh = (HudButton)view["MarkersRefresh"];
             MarkersRefresh.Hit += QuestFlagsRefresh_Hit;

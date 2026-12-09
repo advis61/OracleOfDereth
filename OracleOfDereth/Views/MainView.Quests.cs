@@ -62,7 +62,7 @@ namespace OracleOfDereth
         private void InitQuests()
         {
             QuestsText = (HudStaticText)view["QuestsText"];
-            QuestsText.FontHeight = 10;
+            textStyle.SetFontHeight(QuestsText, 10);
 
             QuestsRefresh = (HudButton)view["QuestsRefresh"];
             QuestsRefresh.Hit += QuestsRefresh_Hit;

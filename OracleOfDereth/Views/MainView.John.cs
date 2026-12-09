@@ -24,7 +24,7 @@ namespace OracleOfDereth
         private void InitJohn()
         {
             JohnText = (HudStaticText)view["JohnText"];
-            JohnText.FontHeight = 10;
+            textStyle.SetFontHeight(JohnText, 10);
 
             JohnRefresh = (HudButton)view["JohnRefresh"];
             JohnRefresh.Hit += QuestFlagsRefresh_Hit;

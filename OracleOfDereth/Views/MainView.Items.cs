@@ -54,7 +54,7 @@ namespace OracleOfDereth
             InventoryList.OnQueueFinished = () => UpdateItemsList();
 
             ItemsText = (HudStaticText)view["ItemsText"];
-            ItemsText.FontHeight = 10;
+            textStyle.SetFontHeight(ItemsText, 10);
 
             ItemsAdd = (HudButton)view["ItemsAdd"];
             ItemsAdd.Hit += ItemsAdd_Hit;

@@ -56,7 +56,7 @@ namespace OracleOfDereth
                 // The heading is kept because UpdateTop swaps it for "None" off-server and has to
                 // put it back.
                 page.HeadingText = page.Heading.Text;
-                page.Heading.FontHeight = 10;
+                textStyle.SetFontHeight(page.Heading, 10);
 
                 page.Refresh.Hit += TopRefresh_Hit;
                 page.List.Click += TopList_Click;

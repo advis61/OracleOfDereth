@@ -48,7 +48,7 @@ namespace OracleOfDereth
         private void InitConquestBank()
         {
             ConquestBankText = (HudStaticText)view["ConquestBankText"];
-            ConquestBankText.FontHeight = 10;
+            textStyle.SetFontHeight(ConquestBankText, 10);
             ConquestBankName = (HudStaticText)view["ConquestBankName"];
             ConquestBankValue = (HudStaticText)view["ConquestBankValue"];
             ConquestBankList = (HudList)view["ConquestBankList"];

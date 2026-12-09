@@ -22,6 +22,7 @@ namespace OracleOfDereth
         readonly VirindiViewService.ViewProperties properties;
         readonly VirindiViewService.ControlGroup controls;
         readonly VirindiViewService.HudView view;
+        private readonly OracleTextStyle textStyle;
 
         public HudStaticText TargetName { get; private set; }
         public HudList BuffsList { get; private set; }
@@ -49,8 +50,9 @@ namespace OracleOfDereth
         // Track last target
         private int LastTargetId = 0;
 
-        public TargetView()
+        public TargetView(OracleTextStyle textStyle)
         {
+            this.textStyle = textStyle;
             try
             {
                 // Create the view
@@ -59,6 +61,7 @@ namespace OracleOfDereth
 
                 // Display the view
                 view = new VirindiViewService.HudView(properties, controls);
+                textStyle.Track(view);
 
                 // Hide from Decal bar
                 view.ShowInBar = false;
@@ -70,7 +73,7 @@ namespace OracleOfDereth
                 CorrosionLayout.AddControl(CorrosionIcon, new Rectangle(0, 3, 32, 32));
 
                 CorrosionText = (HudStaticText)view["CorrosionText"];
-                CorrosionText.FontHeight = 10;
+                textStyle.SetFontHeight(CorrosionText, 10);
                 CorrosionText.TextAlignment = VirindiViewService.WriteTextFormats.Center;
 
                 // Corruption
@@ -80,7 +83,7 @@ namespace OracleOfDereth
                 CorruptionLayout.AddControl(CorruptionIcon, new Rectangle(0, 1, 28, 28));
 
                 CorruptionText = (HudStaticText)view["CorruptionText"];
-                CorruptionText.FontHeight = 10;
+                textStyle.SetFontHeight(CorruptionText, 10);
                 CorruptionText.TextAlignment = VirindiViewService.WriteTextFormats.Center;
 
                 // Curse
@@ -90,7 +93,7 @@ namespace OracleOfDereth
                 CurseLayout.AddControl(CurseIcon, new Rectangle(0, 1, 28, 28));
 
                 CurseText = (HudStaticText)view["CurseText"];
-                CurseText.FontHeight = 10;
+                textStyle.SetFontHeight(CurseText, 10);
                 CurseText.TextAlignment = VirindiViewService.WriteTextFormats.Center;
 
                 // Dest
@@ -102,7 +105,7 @@ namespace OracleOfDereth
                 DestText = (HudStaticText)view["DestText"];
                 DestText.TextAlignment = VirindiViewService.WriteTextFormats.Center;
                 DestText.TextColor = Target.DestructionColor;
-                DestText.FontHeight = 11;
+                textStyle.SetFontHeight(DestText, 11);
 
                 Update();
             }
@@ -163,9 +166,9 @@ namespace OracleOfDereth
             CorruptionText.TextColor = corruptionColor;
             CurseText.TextColor = curseColor;
 
-            CorrosionText.FontHeight = (corrosionColor == Target.DestructionColor ? 11 : 10);
-            CorruptionText.FontHeight = (corruptionColor == Target.DestructionColor ? 11 : 10);
-            CurseText.FontHeight = (curseColor == Target.DestructionColor ? 11 : 10);
+            textStyle.SetFontHeight(CorrosionText, (corrosionColor == Target.DestructionColor ? 11 : 10));
+            textStyle.SetFontHeight(CorruptionText, (corruptionColor == Target.DestructionColor ? 11 : 10));
+            textStyle.SetFontHeight(CurseText, (curseColor == Target.DestructionColor ? 11 : 10));
 
             // Store for next tick
             lastCorrosionColor = corrosionColor;

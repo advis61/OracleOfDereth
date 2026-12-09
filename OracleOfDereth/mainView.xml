@@ -562,22 +562,27 @@
 						<control progid="DecalControls.PushButton" name="VGInventoryExportText" left="966" top="3" width="52" height="22" text="Text"/>
 						<control progid="DecalControls.PushButton" name="VGInventoryExportCsv" left="1022" top="3" width="52" height="22" text="CSV"/>
 						<control progid="DecalControls.PushButton" name="VGInventoryExportJson" left="1078" top="3" width="52" height="22" text="JSON"/>
+						<control progid="DecalControls.PushButton" name="OracleTextOptions" left="5" top="79" width="130" height="22" text="I&apos;m Blind"/>
+						<control progid="DecalControls.Choice" name="OracleTextSize" left="140" top="79" width="120" height="22"/>
+						<control progid="DecalControls.CheckBox" name="OracleBoldText" left="270" top="79" width="75" height="22" text="Bold"/>
 						<control progid="DecalControls.FixedLayout" name="VGInventorySubfilters" left="0" top="59" width="1135" height="16"/>
-						<control progid="DecalControls.FixedLayout" name="VGInventoryListSort" left="1" top="85" width="16" height="16"/>
-						<control progid="DecalControls.StaticText" name="VGInventoryListSortCharacter" left="19" top="81" width="142" height="17" text="Character"/>
-						<control progid="DecalControls.StaticText" name="VGInventoryListSortName" left="193" top="81" width="210" height="17" text="Item Name"/>
-						<control progid="DecalControls.StaticText" name="VGInventoryListSortCol1" left="488" top="81" width="140" height="17" text="Type"/>
-						<control progid="DecalControls.StaticText" name="VGInventoryListSortCol2" left="685" top="81" width="60" height="17" text="Effect"/>
-						<control progid="DecalControls.StaticText" name="VGInventoryListSortCol3" left="865" top="81" width="50" height="17" text="Info"/>
-						<control progid="DecalControls.StaticText" name="VGInventoryListSortCol4" left="984" top="81" width="360" height="17" text="Details"/>
-						<control progid="DecalControls.List" name="VGInventoryList" left="0" top="101" width="1920" height="2000">
-							<column progid="DecalControls.TextColumn" name="Character" fixedwidth="160" />
+						<control progid="DecalControls.FixedLayout" name="VGInventoryHeaders" left="0" top="105" width="1920" height="20">
+							<control progid="DecalControls.FixedLayout" name="VGInventoryListSort" left="1" top="0" width="16" height="16"/>
+							<control progid="DecalControls.StaticText" name="VGInventoryListSortCharacter" left="19" top="0" width="142" height="17" text="Character"/>
+							<control progid="DecalControls.StaticText" name="VGInventoryListSortName" left="193" top="0" width="210" height="17" text="Item Name"/>
+							<control progid="DecalControls.StaticText" name="VGInventoryListSortCol1" left="488" top="0" width="140" height="17" text="Type"/>
+							<control progid="DecalControls.StaticText" name="VGInventoryListSortCol2" left="685" top="0" width="60" height="17" text="Effect"/>
+							<control progid="DecalControls.StaticText" name="VGInventoryListSortCol3" left="865" top="0" width="50" height="17" text="Info"/>
+							<control progid="DecalControls.StaticText" name="VGInventoryListSortCol4" left="984" top="0" width="360" height="17" text="Details"/>
+						</control>
+						<control progid="DecalControls.List" name="VGInventoryList" left="0" top="125" width="1920" height="2000">
+							<column progid="DecalControls.TextColumn" name="Character" fixedwidth="144" />
 							<column progid="DecalControls.IconColumn" name="Icon" fixedwidth="16" />
-							<column progid="DecalControls.TextColumn" name="Name" fixedwidth="288" />
-							<column progid="DecalControls.TextColumn" name="Col1" fixedwidth="140" />
-							<column progid="DecalControls.TextColumn" name="Col2" fixedwidth="140" />
-							<column progid="DecalControls.TextColumn" name="Col3" fixedwidth="195" />
-							<column progid="DecalControls.TextColumn" name="Col4" fixedwidth="2000" />
+							<column progid="DecalControls.TextColumn" name="Name" fixedwidth="240" />
+							<column progid="DecalControls.TextColumn" name="Col1" fixedwidth="112" />
+							<column progid="DecalControls.TextColumn" name="Col2" fixedwidth="112" />
+							<column progid="DecalControls.TextColumn" name="Col3" fixedwidth="120" />
+							<column progid="DecalControls.TextColumn" name="Col4" fixedwidth="240" />
 							<column progid="DecalControls.TextColumn" name="Id" fixedwidth="1" />
 						</control>
 					</control>

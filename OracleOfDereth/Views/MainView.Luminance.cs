@@ -17,7 +17,7 @@ namespace OracleOfDereth
             LuminanceRefresh.Hit += QuestFlagsRefresh_Hit;
 
             LuminanceText = (HudStaticText)view["LuminanceText"];
-            LuminanceText.FontHeight = 10;
+            textStyle.SetFontHeight(LuminanceText, 10);
 
             LuminanceList = (HudList)view["LuminanceList"];
             LuminanceList.Click += LuminanceList_Click;

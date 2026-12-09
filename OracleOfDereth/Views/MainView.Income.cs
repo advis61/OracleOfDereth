@@ -17,7 +17,7 @@ namespace OracleOfDereth
         private void InitIncome()
         {
             IncomeSessionText = (HudStaticText)view["IncomeSessionText"];
-            IncomeSessionText.FontHeight = 10;
+            textStyle.SetFontHeight(IncomeSessionText, 10);
             IncomeReset = (HudButton)view["IncomeReset"];
             IncomeReset.Hit += IncomeReset_Hit;
             IncomeRefresh = (HudButton)view["IncomeRefresh"];

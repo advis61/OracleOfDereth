@@ -31,7 +31,7 @@ namespace OracleOfDereth
         private void InitDecal()
         {
             DecalText = (HudStaticText)view["DecalText"];
-            DecalText.FontHeight = 10;
+            textStyle.SetFontHeight(DecalText, 10);
 
             DecalUpIcon = new HudPictureBox();
             DecalUpIcon.Image = IconArrowUp;

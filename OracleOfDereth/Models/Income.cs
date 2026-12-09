@@ -1,5 +1,6 @@
 using System;
 using Decal.Adapter;
+using Decal.Adapter.Wrappers;
 using WindowsTimer = System.Windows.Forms.Timer;
 
 namespace OracleOfDereth
@@ -9,6 +10,8 @@ namespace OracleOfDereth
     {
         public static IncomeSession Session { get; private set; }
         private static IncomeMetric xp;
+        private const string DragonTrophyName = "Dragon Trophy";
+        private static IncomeMetric dragonTrophies;
         private static IncomeKills kills;
         private static IncomePetKills petKills;
         private static IncomeConquestCoins conquestCoins;
@@ -26,6 +29,7 @@ namespace OracleOfDereth
             Dispose();
             Session = new IncomeSession();
             xp = Session.Register("Experience");
+            dragonTrophies = Session.Register(DragonTrophyName);
             luminanceMetric = Session.Register("Luminance");
             kills = new IncomeKills(Session.Register("Kills"));
             petKills = new IncomePetKills(Session.Register("Kills (pet)"));
@@ -58,8 +62,21 @@ namespace OracleOfDereth
         }
         public static void Tick()
         {
-            if (Session != null && Session.Started && CoreManager.Current.CharacterFilter.LoginStatus >= 1)
-                xp.ObserveCounter(CoreManager.Current.CharacterFilter.TotalXP);
+            if (Session == null || !Session.Started || dragonTrophies == null) return;
+            var core = CoreManager.Current;
+            if (core.CharacterFilter.LoginStatus < 1) return;
+
+            xp.ObserveCounter(core.CharacterFilter.TotalXP);
+            long trophyCount = 0;
+            using (var inventory = core.WorldFilter.GetInventory())
+            {
+                foreach (WorldObject item in inventory)
+                {
+                    if (string.Equals(item.Name, DragonTrophyName, StringComparison.OrdinalIgnoreCase))
+                        trophyCount += Math.Max(1, item.Values(LongValueKey.StackCount, 1));
+                }
+            }
+            dragonTrophies.ObserveCounter(trophyCount);
         }
         public static void UpdateVisibility(bool visible)
         {
@@ -167,6 +184,7 @@ namespace OracleOfDereth
             kills = null;
             petKills = null;
             conquestCoins = null;
+            dragonTrophies = null;
             conquestLuminance = null;
             incomeVisible = false;
             request.Clear();

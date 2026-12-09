@@ -379,6 +379,18 @@ See the ingame ? -> Help screen for a list of commands
 
 This plugin builds against .NET Framework 4.8 and uses VirindiViewService.
 
+### Local build and hot reload
+
+Run `powershell -ExecutionPolicy Bypass -File scripts\Build-Oracle.ps1` from the repository root. The script builds the solution, runs the regression suite, and creates `OracleOfDerethInstaller-2.5.0.0-hotreload.exe`. NSIS is required for packaging; pass `-MakeNsisPath` when it is not on PATH, or use `-SkipInstaller` to build only the binaries.
+
+The local installer registers `OracleOfDereth.Loader.dll` as the ordinary Oracle of Dereth plugin, using the existing plugin GUID and preserving its enabled setting. The loader reads `OracleOfDereth.dll` from bytes. Once the bootstrap is loaded, replacing that payload DLL automatically reloads Oracle after a one-second pause in file changes. Invalid or incomplete replacements leave the previous version running and are retried. Repeated file events for the same content do not reload it again.
+
+Use `/ood reload` to force a reload and `/ood reload status` to show the loaded payload version and any pending reload or error. The existing `/od` and `/ood` version commands remain available. Reload work runs on the client thread, and earned title IDs are handed to the replacement only within the same active session. Other transient displays refresh from the current client or their normal refresh commands.
+
+The first migration to the loader, and later changes to the loader DLL itself, require restarting affected clients. Subsequent changes to `OracleOfDereth.dll` can reload while those clients remain open. .NET Framework retains byte-loaded assembly images until the client exits, so occasional client restarts reclaim them.
+
+For a backed-up local deployment, run `powershell -ExecutionPolicy Bypass -File scripts\Install-Oracle.ps1` from an administrator PowerShell session. It installs only the plugin and loader DLL/PDB files, preserves Oracle's registered enabled setting by default, and writes a receipt plus `Rollback-Oracle.ps1` under `artifacts\install-*`. Pass `-Enable` to explicitly enable Oracle, and `-Destination` to select a separate version directory while keeping an older runtime intact. It does not start, stop, or control game clients. Run the saved rollback script from an administrator PowerShell session with clients closed to restore the previous files and registration.
+
 
 ## License
 

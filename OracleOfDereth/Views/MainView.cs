@@ -27,6 +27,7 @@ namespace OracleOfDereth
         readonly VirindiViewService.ViewProperties properties;
         readonly VirindiViewService.ControlGroup controls;
         readonly VirindiViewService.HudView view;
+        private readonly OracleTextStyle textStyle;
 
         readonly int IconComplete = 0x60011F9;   // Green Circle
         readonly int IconNotComplete = 0x60011F8;    // Red Circle
@@ -132,8 +133,9 @@ namespace OracleOfDereth
             { 5_03, 580 }, // Help
         };
 
-        public MainView()
+        public MainView(OracleTextStyle textStyle)
         {
+            this.textStyle = textStyle;
             try
             {
                 // Create the view
@@ -142,6 +144,7 @@ namespace OracleOfDereth
 
                 // Display the view
                 view = new VirindiViewService.HudView(properties, controls);
+                textStyle.Track(view);
 
                 // Make the view resizable. Default max client area is the XML size, which caps
                 // how wide the Items tab can be dragged — raise it (other tabs stay width-locked
@@ -183,6 +186,7 @@ namespace OracleOfDereth
                 InitFellowship();
                 InitItems();
                 InitVGInventory();
+                InitTextOptions();
                 InitNearby();
                 InitQuests();
                 InitFavorites();
@@ -246,6 +250,7 @@ namespace OracleOfDereth
                 });
 
                 DisposeComponent(DisposeItems);
+                DisposeComponent(DisposeTextOptions);
                 DisposeComponent(DisposeVGInventory);
                 DisposeComponent(DisposeNearby);
                 DisposeComponent(DisposeFellowship);
