@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -31,19 +32,25 @@ namespace OracleOfDereth
         private string selectedKillTask;
         private int questToolsRevision = -1;
         private bool pickingFlag;
+        private string selectedPickerFlag;
+        private HudControl[] questPickerControls, questBrowseControls;
+        private readonly Dictionary<HudControl, Rectangle> questControlBounds = new Dictionary<HudControl, Rectangle>();
 
-        private static string ServerQuestSetting(string key) => key +
-            BitConverter.ToString(Encoding.UTF8.GetBytes(Server.Name.ToLowerInvariant())).Replace("-", "");
+        private string serverQuestName;
 
-        private static HashSet<string> LoadServerFlags(string key) => new HashSet<string>(
+        private string ServerQuestSetting(string key) => key +
+            BitConverter.ToString(Encoding.UTF8.GetBytes(serverQuestName.ToLowerInvariant())).Replace("-", "");
+
+        private HashSet<string> LoadServerFlags(string key) => new HashSet<string>(
             SettingsFile.GetSetting(ServerQuestSetting(key), "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries),
             StringComparer.OrdinalIgnoreCase);
 
-        private static void SaveServerFlags(string key, IEnumerable<string> values) =>
+        private void SaveServerFlags(string key, IEnumerable<string> values) =>
             SettingsFile.PutSetting(ServerQuestSetting(key), string.Join("\n", values.OrderBy(value => value, StringComparer.OrdinalIgnoreCase)));
 
         private void InitServerQuestTools()
         {
+            serverQuestName = Server.Name;
             trackedQuestFlags = LoadServerFlags("ServerTrackedQuests");
             selectedKillTasks = LoadServerFlags("ServerSelectedKillTasks");
             tierEightTasks = LoadServerFlags("ServerTierEightTasks");
@@ -53,6 +60,16 @@ namespace OracleOfDereth
             saveQuestFlag = (HudButton)view["CustomQuestSaveFlag"];
             questFlagQuery = (HudTextBox)view["CustomQuestFlagSearch"];
             questFlagMatches = (HudList)view["CustomQuestFlagMatches"];
+            questPickerControls = new HudControl[] { questFlagQuery, questFlagMatches, saveQuestFlag };
+            questBrowseControls = new HudControl[]
+            {
+                removeQuest, CustomQuestsList, view["CustomQuestsName"], view["CustomQuestsReady"], view["CustomQuestsSolves"]
+            };
+            foreach (var control in questPickerControls.Concat(questBrowseControls))
+            {
+                var layout = (HudFixedLayout)control.Group.ParentOf(control);
+                questControlBounds.Add(control, layout.GetControlRect(control));
+            }
             SetFlagPickerVisible(false);
             addQuest.Hit += AddQuest_Hit;
             removeQuest.Hit += RemoveQuest_Hit;
@@ -98,7 +115,7 @@ namespace OracleOfDereth
             foreach (string flag in trackedQuestFlags.OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
             {
                 if (CustomQuest.CustomQuests.Any(q => string.Equals(q.Flag, flag, StringComparison.OrdinalIgnoreCase))) continue;
-                yield return new CustomQuest { Flag = flag, Name = FlagName(flag), Server = Server.Name };
+                yield return new CustomQuest { Flag = flag, Name = FlagName(flag), Server = serverQuestName };
             }
         }
 
@@ -131,15 +148,20 @@ namespace OracleOfDereth
         private void SetFlagPickerVisible(bool visible)
         {
             pickingFlag = visible;
-            removeQuest.Visible = !visible;
-            questFlagQuery.Visible = visible;
-            questFlagMatches.Visible = visible;
-            saveQuestFlag.Visible = visible;
-            CustomQuestsList.Visible = !visible;
-            view["CustomQuestsName"].Visible = !visible;
-            view["CustomQuestsReady"].Visible = !visible;
-            view["CustomQuestsSolves"].Visible = !visible;
+            SetQuestControlsVisible(questPickerControls, visible);
+            SetQuestControlsVisible(questBrowseControls, !visible);
             addQuest.Text = visible ? "Cancel" : "Add";
+        }
+
+        private void SetQuestControlsVisible(IEnumerable<HudControl> controls, bool visible)
+        {
+            foreach (var control in controls)
+            {
+                control.Visible = visible;
+                // VVS fixed layouts route input by rectangle even when a child is hidden.
+                var layout = (HudFixedLayout)control.Group.ParentOf(control);
+                layout.SetControlRect(control, visible ? questControlBounds[control] : Rectangle.Empty);
+            }
         }
 
         private void AddQuest_Hit(object sender, EventArgs e)
@@ -147,6 +169,7 @@ namespace OracleOfDereth
             SetFlagPickerVisible(!pickingFlag);
             if (pickingFlag)
             {
+                selectedPickerFlag = null;
                 questFlagQuery.Text = "";
                 RenderFlagMatches();
             }
@@ -154,6 +177,7 @@ namespace OracleOfDereth
 
         private void RemoveQuest_Hit(object sender, EventArgs e)
         {
+            if (pickingFlag) return;
             if (selectedServerQuestFlag == null || !trackedQuestFlags.Remove(selectedServerQuestFlag))
             {
                 Util.Chat("Click a quest flag that you added, then click Remove.", Util.ColorPink);
@@ -166,7 +190,8 @@ namespace OracleOfDereth
 
         private void SaveQuestFlag_Hit(object sender, EventArgs e)
         {
-            string flag = questFlagQuery.Text.Trim();
+            if (!pickingFlag) return;
+            string flag = selectedPickerFlag ?? questFlagQuery.Text.Trim();
             if (flag.Length == 0 || flag.Length > 160 || flag.Any(c => char.IsWhiteSpace(c) || char.IsControl(c)))
             {
                 Util.Chat("Choose a match or enter a quest flag ID.", Util.ColorPink);
@@ -175,16 +200,26 @@ namespace OracleOfDereth
             if (!CustomQuest.CustomQuests.Any(q => string.Equals(q.Flag, flag, StringComparison.OrdinalIgnoreCase)) &&
                 trackedQuestFlags.Add(flag))
                 SaveServerFlags("ServerTrackedQuests", trackedQuestFlags);
+            selectedServerQuestFlag = flag;
             SetFlagPickerVisible(false);
             UpdateCustomQuestsList();
+            CustomQuestsList.ScrollPosition = TrackedServerQuests().ToList().FindIndex(quest =>
+                string.Equals(quest.Flag, flag, StringComparison.OrdinalIgnoreCase));
         }
 
-        private void QuestFlagQuery_Change(object sender, EventArgs e) => RenderFlagMatches();
+        private void QuestFlagQuery_Change(object sender, EventArgs e)
+        {
+            if (!pickingFlag) return;
+            selectedPickerFlag = null;
+            RenderFlagMatches();
+            questFlagMatches.ScrollPosition = 0;
+        }
 
         private void QuestFlagMatches_Click(object sender, int row, int column)
         {
-            if (row >= 0 && row < visibleFlagMatches.Count)
-                questFlagQuery.Text = visibleFlagMatches[row];
+            if (!pickingFlag || row < 0 || row >= visibleFlagMatches.Count) return;
+            selectedPickerFlag = visibleFlagMatches[row];
+            RenderFlagMatches();
         }
 
         private void RenderFlagMatches()
@@ -203,10 +238,12 @@ namespace OracleOfDereth
                 var row = i < questFlagMatches.RowCount ? questFlagMatches[i] : questFlagMatches.AddRow();
                 SetText(row, 0, flag);
                 SetText(row, 1, FlagName(flag));
+                AssignSelected(row, string.Equals(flag, selectedPickerFlag, StringComparison.OrdinalIgnoreCase), QuestPickerColumns);
             }
             while (questFlagMatches.RowCount > visibleFlagMatches.Count) questFlagMatches.RemoveRow(questFlagMatches.RowCount - 1);
-            questFlagMatches.ScrollPosition = 0;
         }
+
+        private static readonly List<int> QuestPickerColumns = new List<int> { 0, 1 };
 
         private static bool IsKillTask(string flag, string name) =>
             QuestFlag.KillTaskRegex.IsMatch(flag.ToLowerInvariant()) ||

@@ -32,12 +32,13 @@ namespace OracleOfDereth
         public void UpdateCustomQuests()
         {
             if (!QuestState.HasRequestedRefresh) { QuestFlag.Refresh(); }
-            UpdateCustomQuestsList();
             UpdateServerQuestTools();
+            UpdateCustomQuestsList();
         }
 
         private void UpdateCustomQuestsList()
         {
+            if (pickingFlag) return;
             List<CustomQuest> customQuests = TrackedServerQuests().ToList();
 
             for (int x = 0; x < customQuests.Count; x++)
@@ -84,7 +85,7 @@ namespace OracleOfDereth
 
         private void CustomQuestsList_Click(object sender, int row, int col)
         {
-            if (row < 0 || row >= CustomQuestsList.RowCount) return;
+            if (pickingFlag || row < 0 || row >= CustomQuestsList.RowCount) return;
             string flag = ((HudStaticText)CustomQuestsList[row][4]).Text;
             selectedServerQuestFlag = flag;
             UpdateCustomQuestsList();
