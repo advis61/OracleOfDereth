@@ -31,7 +31,6 @@ namespace OracleOfDereth
             Dispose();
             Session = new IncomeSession();
             xp = Session.Register("Experience");
-            AddTrackedItem(DragonTrophyName);
             luminanceMetric = Session.Register("Luminance");
             kills = new IncomeKills(Session.Register("Kills"));
             petKills = new IncomePetKills(Session.Register("Kills (pet)"));
@@ -41,6 +40,7 @@ namespace OracleOfDereth
                 conquestLuminance = new ConquestIncomeLuminance(luminanceMetric);
                 conquestCoins = new IncomeConquestCoins(Session.Register("Conquest Coins"));
             }
+            AddTrackedItem(DragonTrophyName);
             foreach (string name in SettingsFile.GetSetting("HourlyTrackedItems", "").Split('\n'))
                 if (!string.IsNullOrWhiteSpace(name)) AddTrackedItem(name);
             timer = new WindowsTimer { Interval = 60000 };
@@ -99,10 +99,24 @@ namespace OracleOfDereth
                 return false;
             AddTrackedItem(name);
             Tick();
-            SettingsFile.PutSetting("HourlyTrackedItems", string.Join("\n", trackedItems.Keys.Where(key =>
-                !string.Equals(key, DragonTrophyName, StringComparison.OrdinalIgnoreCase))));
+            SaveTrackedItems();
             return true;
         }
+
+        public static bool RemoveTrackedItem(string name)
+        {
+            if (timer == null || name == null || string.Equals(name, DragonTrophyName, StringComparison.OrdinalIgnoreCase) ||
+                !trackedItems.TryGetValue(name, out var metric))
+                return false;
+            trackedItems.Remove(name);
+            Session.Remove(metric);
+            SaveTrackedItems();
+            return true;
+        }
+
+        private static void SaveTrackedItems() =>
+            SettingsFile.PutSetting("HourlyTrackedItems", string.Join("\n", trackedItems.Keys.Where(key =>
+                !string.Equals(key, DragonTrophyName, StringComparison.OrdinalIgnoreCase))));
 
         public static void UpdateVisibility(bool visible)
         {

@@ -525,10 +525,11 @@
 				</page>
                 <page label="Hourly">
                     <control progid="DecalControls.FixedLayout" clipped="">
-                        <control progid="DecalControls.StaticText" name="IncomeSessionText" left="5" top="5" width="205" height="24" text="Session: —"/>
-                        <control progid="DecalControls.PushButton" name="IncomeReset" left="218" top="3" width="65" height="24" text="Reset"/>
-                        <control progid="DecalControls.PushButton" name="IncomeRefresh" left="287" top="3" width="100" height="24" text="Refresh"/>
-                        <control progid="DecalControls.PushButton" name="IncomeAddSelected" left="391" top="3" width="109" height="24" text="Add Selected"/>
+                        <control progid="DecalControls.StaticText" name="IncomeSessionText" left="5" top="5" width="155" height="24" text="Session: —"/>
+                        <control progid="DecalControls.PushButton" name="IncomeReset" left="164" top="3" width="63" height="24" text="Reset"/>
+                        <control progid="DecalControls.PushButton" name="IncomeRefresh" left="231" top="3" width="81" height="24" text="Refresh"/>
+                        <control progid="DecalControls.PushButton" name="IncomeAddSelected" left="316" top="3" width="104" height="24" text="Add Selected"/>
+                        <control progid="DecalControls.PushButton" name="IncomeRemove" left="424" top="3" width="76" height="24" text="Remove"/>
                         <control progid="DecalControls.StaticText" name="IncomeNameHeader" left="5" top="38" width="100" height="17" text="Name"/>
                         <control progid="DecalControls.StaticText" name="IncomeTotalHeader" left="105" top="38" width="125" height="17" text="Total"/>
                         <control progid="DecalControls.StaticText" name="IncomeHourHeader" left="230" top="38" width="125" height="17" text="Per hour"/>

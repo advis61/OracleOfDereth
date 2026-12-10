@@ -90,6 +90,7 @@ namespace OracleOfDereth
             metrics.Add(metric);
             return metric;
         }
+        internal void Remove(IncomeMetric metric) => metrics.Remove(metric);
         public void Reset(DateTime now)
         {
             StartedAt = now;

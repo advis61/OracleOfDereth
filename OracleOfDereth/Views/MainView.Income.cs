@@ -13,6 +13,7 @@ namespace OracleOfDereth
         public HudButton IncomeRefresh { get; private set; }
         public HudList IncomeList { get; private set; }
         private HudButton incomeAddSelected;
+        private HudButton incomeRemove;
         private string selectedIncomeMetric;
         private static readonly List<int> IncomeColumns = new List<int> { 0, 1, 2, 3 };
         private void InitIncome()
@@ -25,6 +26,8 @@ namespace OracleOfDereth
             IncomeRefresh.Hit += IncomeRefresh_Hit;
             incomeAddSelected = (HudButton)view["IncomeAddSelected"];
             incomeAddSelected.Hit += IncomeAddSelected_Hit;
+            incomeRemove = (HudButton)view["IncomeRemove"];
+            incomeRemove.Hit += IncomeRemove_Hit;
             IncomeList = (HudList)view["IncomeList"];
             IncomeList.Click += IncomeList_Click;
             // Match the XML header bounds exactly instead of adding VVS's default
@@ -40,6 +43,7 @@ namespace OracleOfDereth
             if (IncomeRefresh != null) IncomeRefresh.Hit -= IncomeRefresh_Hit;
             if (IncomeList != null) IncomeList.Click -= IncomeList_Click;
             if (incomeAddSelected != null) incomeAddSelected.Hit -= IncomeAddSelected_Hit;
+            if (incomeRemove != null) incomeRemove.Hit -= IncomeRemove_Hit;
             selectedIncomeMetric = null;
         }
         private void IncomeList_Click(object sender, int row, int col)
@@ -69,6 +73,17 @@ namespace OracleOfDereth
             UpdateIncome();
         }
 
+        private void IncomeRemove_Hit(object sender, EventArgs e)
+        {
+            if (!Income.RemoveTrackedItem(selectedIncomeMetric))
+            {
+                Util.Chat("Click a custom item row in Hourly first.", Util.ColorPink);
+                return;
+            }
+            selectedIncomeMetric = null;
+            UpdateIncome();
+        }
+
         private void IncomeReset_Hit(object sender, EventArgs e)
         {
             Income.Reset();
@@ -94,6 +109,8 @@ namespace OracleOfDereth
                 SetText(row, 3, FormatIncome(metric.FiveMinutePerHour));
                 AssignSelected(row, metric.Name == selectedIncomeMetric, IncomeColumns);
             }
+            while (IncomeList.RowCount > session.Metrics.Count)
+                IncomeList.RemoveRow(IncomeList.RowCount - 1);
         }
     }
 }
