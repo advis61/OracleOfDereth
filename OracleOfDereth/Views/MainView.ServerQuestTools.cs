@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using VirindiViewService.Controls;
 
 namespace OracleOfDereth
@@ -16,7 +17,13 @@ namespace OracleOfDereth
         private readonly List<string> visibleKillTasks = new List<string>();
         private readonly List<string> visibleFlagMatches = new List<string>();
         private HashSet<string> trackedQuestFlags, selectedKillTasks, tierEightTasks;
-        private HudTabView serverQuestNotebook, killTaskNotebook;
+        private static readonly Regex TierEightArea = new Regex(
+            @"\b(?:hosh(?:ino fortress)?|rynthid|graveyard|neftet|frozen[\s-]*valley|tou[\s-]*tou)\b",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private readonly Dictionary<string, string> catalogTierEightTasks = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private readonly HudTextBox[] killTaskSearch = new HudTextBox[KillTaskPages.Length];
+        private HudTabView killTaskNotebook;
+        private int renderedKillTaskRevision = -1;
         private HudButton addQuest, saveQuestFlag;
         private HudTextBox questFlagQuery;
         private HudList questFlagMatches;
@@ -39,7 +46,6 @@ namespace OracleOfDereth
             trackedQuestFlags = LoadServerFlags("ServerTrackedQuests");
             selectedKillTasks = LoadServerFlags("ServerSelectedKillTasks");
             tierEightTasks = LoadServerFlags("ServerTierEightTasks");
-            serverQuestNotebook = (HudTabView)view["ServerQuestNotebook"];
             killTaskNotebook = (HudTabView)view["KillTaskNotebook"];
             addQuest = (HudButton)view["CustomQuestAdd"];
             saveQuestFlag = (HudButton)view["CustomQuestSaveFlag"];
@@ -50,12 +56,13 @@ namespace OracleOfDereth
             saveQuestFlag.Hit += SaveQuestFlag_Hit;
             questFlagQuery.Change += QuestFlagQuery_Change;
             questFlagMatches.Click += QuestFlagMatches_Click;
-            serverQuestNotebook.OpenTabChange += ServerQuestTab_Change;
             killTaskNotebook.OpenTabChange += ServerQuestTab_Change;
             for (int i = 0; i < KillTaskPages.Length; i++)
             {
                 string page = KillTaskPages[i];
                 killTaskLists[i] = (HudList)view["KillTaskList" + page];
+                killTaskSearch[i] = (HudTextBox)view["KillTaskSearch" + page];
+                killTaskSearch[i].Change += KillTaskSearch_Change;
                 killTaskSelect[i] = (HudButton)view["KillTaskSelect" + page];
                 killTaskTier[i] = (HudButton)view["KillTaskTier" + page];
                 killTaskLists[i].Click += KillTaskList_Click;
@@ -70,10 +77,10 @@ namespace OracleOfDereth
             if (saveQuestFlag != null) saveQuestFlag.Hit -= SaveQuestFlag_Hit;
             if (questFlagQuery != null) questFlagQuery.Change -= QuestFlagQuery_Change;
             if (questFlagMatches != null) questFlagMatches.Click -= QuestFlagMatches_Click;
-            if (serverQuestNotebook != null) serverQuestNotebook.OpenTabChange -= ServerQuestTab_Change;
             if (killTaskNotebook != null) killTaskNotebook.OpenTabChange -= ServerQuestTab_Change;
             for (int i = 0; i < KillTaskPages.Length; i++)
             {
+                if (killTaskSearch[i] != null) killTaskSearch[i].Change -= KillTaskSearch_Change;
                 if (killTaskLists[i] != null) killTaskLists[i].Click -= KillTaskList_Click;
                 if (killTaskSelect[i] != null) killTaskSelect[i].Hit -= KillTaskSelect_Hit;
                 if (killTaskTier[i] != null) killTaskTier[i].Hit -= KillTaskTier_Hit;
@@ -96,17 +103,25 @@ namespace OracleOfDereth
 
         private void UpdateServerQuestTools()
         {
-            if (serverQuestNotebook == null || questToolsRevision == QuestState.Revision) return;
+            if (killTaskNotebook == null || questToolsRevision == QuestState.Revision) return;
             questToolsRevision = QuestState.Revision;
             questNames.Clear();
+            catalogTierEightTasks.Clear();
             foreach (var quest in QuestCatalog.Quests)
-                if (!string.IsNullOrEmpty(quest.Flag)) questNames[quest.Flag] = quest.Name;
-            foreach (var quest in CustomQuest.CustomQuests)
+            {
+                if (string.IsNullOrEmpty(quest.Flag)) continue;
                 questNames[quest.Flag] = quest.Name;
+                NoteTierEightTask(quest.Flag, quest.Name, quest.Info + " " + quest.Hint);
+            }
+            foreach (var quest in CustomQuest.CustomQuests)
+            {
+                questNames[quest.Flag] = quest.Name;
+                NoteTierEightTask(quest.Flag, quest.Name, quest.Hint);
+            }
             foreach (var flag in QuestFlag.QuestFlags.Values)
                 if (!questNames.ContainsKey(flag.Key) || string.IsNullOrWhiteSpace(questNames[flag.Key]))
                     questNames[flag.Key] = flag.Description;
-            RenderServerQuestTool();
+            RenderFlagMatches();
         }
 
         private void SetFlagPickerVisible(bool visible)
@@ -176,12 +191,34 @@ namespace OracleOfDereth
             questFlagMatches.ScrollPosition = 0;
         }
 
-        private void ServerQuestTab_Change(object sender, EventArgs e) => RenderServerQuestTool();
+        private static bool IsKillTask(string flag, string name) =>
+            QuestFlag.KillTaskRegex.IsMatch(flag.ToLowerInvariant()) ||
+            (name?.IndexOf("kill task", StringComparison.OrdinalIgnoreCase) ?? -1) >= 0;
 
-        private void RenderServerQuestTool()
+        private void NoteTierEightTask(string flag, string name, string details)
         {
-            if (serverQuestNotebook.CurrentTab == 1) RenderKillTasks();
-            else RenderFlagMatches();
+            if (!IsKillTask(flag, name)) return;
+            var area = TierEightArea.Match(flag + " " + name + " " + details);
+            if (area.Success) catalogTierEightTasks[flag] = area.Value;
+        }
+
+        private bool IsTierEightTask(string flag) =>
+            tierEightTasks.Contains(flag) || catalogTierEightTasks.ContainsKey(flag);
+
+        private void UpdateKillTasks()
+        {
+            if (!QuestState.HasRequestedRefresh) QuestFlag.Refresh();
+            UpdateServerQuestTools();
+            if (renderedKillTaskRevision != QuestState.Revision) RenderKillTasks();
+        }
+
+        private void ServerQuestTab_Change(object sender, EventArgs e) => RenderKillTasks();
+
+        private void KillTaskSearch_Change(object sender, EventArgs e)
+        {
+            RenderKillTasks();
+            int tab = killTaskNotebook.CurrentTab;
+            if (tab >= 0 && tab < killTaskLists.Length) killTaskLists[tab].ScrollPosition = 0;
         }
 
         private void RenderKillTasks()
@@ -189,13 +226,17 @@ namespace OracleOfDereth
             int tab = killTaskNotebook.CurrentTab;
             if (tab < 0 || tab >= killTaskLists.Length || killTaskLists[tab] == null) return;
             var list = killTaskLists[tab];
+            renderedKillTaskRevision = QuestState.Revision;
+            string query = killTaskSearch[tab].Text.Trim();
             visibleKillTasks.Clear();
             visibleKillTasks.AddRange(questNames.Keys.Concat(selectedKillTasks).Concat(tierEightTasks)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Where(flag => QuestFlag.KillTaskRegex.IsMatch(flag.ToLowerInvariant()) ||
-                    FlagName(flag).IndexOf("kill task", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                .Where(flag => IsKillTask(flag, FlagName(flag)) ||
                     selectedKillTasks.Contains(flag) || tierEightTasks.Contains(flag))
-                .Where(flag => tab == 0 || (tab == 1 ? tierEightTasks.Contains(flag) : selectedKillTasks.Contains(flag)))
+                .Where(flag => tab == 0 || (tab == 1 ? IsTierEightTask(flag) : selectedKillTasks.Contains(flag)))
+                .Where(flag => flag.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    FlagName(flag).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    (catalogTierEightTasks.TryGetValue(flag, out string area) && area.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0))
                 .OrderBy(FlagName, StringComparer.OrdinalIgnoreCase).ThenBy(flag => flag, StringComparer.OrdinalIgnoreCase));
             if (!visibleKillTasks.Contains(selectedKillTask, StringComparer.OrdinalIgnoreCase)) selectedKillTask = null;
             for (int i = 0; i < visibleKillTasks.Count; i++)
@@ -206,12 +247,13 @@ namespace OracleOfDereth
                 SetText(row, 0, FlagName(flag));
                 SetText(row, 1, data == null ? "" : data.MaxSolves > 0 ? $"{data.Solves}/{data.MaxSolves}" : data.Solves.ToString());
                 SetText(row, 2, selectedKillTasks.Contains(flag) ? "Selected" : "");
-                SetText(row, 3, tierEightTasks.Contains(flag) ? "T8" : "");
+                SetText(row, 3, IsTierEightTask(flag) ? "T8" : "");
                 AssignSelected(row, string.Equals(flag, selectedKillTask, StringComparison.OrdinalIgnoreCase), KillTaskColumns);
             }
             while (list.RowCount > visibleKillTasks.Count) list.RemoveRow(list.RowCount - 1);
             killTaskSelect[tab].Text = selectedKillTask != null && selectedKillTasks.Contains(selectedKillTask) ? "Unselect Task" : "Select Task";
-            killTaskTier[tab].Text = selectedKillTask != null && tierEightTasks.Contains(selectedKillTask) ? "Clear T8" : "Mark T8";
+            killTaskTier[tab].Text = (selectedKillTask != null && catalogTierEightTasks.ContainsKey(selectedKillTask)) ? "T8 Area" :
+                tierEightTasks.Contains(selectedKillTask) ? "Clear T8" : "Mark T8";
         }
 
         private static readonly List<int> KillTaskColumns = new List<int> { 0, 1, 2, 3 };
@@ -226,8 +268,15 @@ namespace OracleOfDereth
         private void KillTaskSelect_Hit(object sender, EventArgs e) =>
             ToggleKillTask(selectedKillTasks, "ServerSelectedKillTasks");
 
-        private void KillTaskTier_Hit(object sender, EventArgs e) =>
+        private void KillTaskTier_Hit(object sender, EventArgs e)
+        {
+            if ((selectedKillTask != null && catalogTierEightTasks.ContainsKey(selectedKillTask)))
+            {
+                Util.Chat("This task matches a T8 area in the quest catalog.", Util.ColorPink);
+                return;
+            }
             ToggleKillTask(tierEightTasks, "ServerTierEightTasks");
+        }
 
         private void ToggleKillTask(HashSet<string> flags, string key)
         {

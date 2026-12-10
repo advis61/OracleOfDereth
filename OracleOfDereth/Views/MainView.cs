@@ -72,6 +72,7 @@ namespace OracleOfDereth
             { 3_04, 450 }, // Hub
             { 3_05, 430 }, // Markers
             { 3_06, 560 }, // Titles (Available and Unavailable)
+            { 3_07, 450 }, // KillTask
 
             // Server
             { 4_00, 720 }, // Augs (Conquest)
@@ -115,6 +116,7 @@ namespace OracleOfDereth
             { 3_04, 485 }, // Hub
             { 3_05, 545 }, // Markers
             { 3_06, 545 }, // Titles (Available and Unavailable)
+            { 3_07, 545 }, // KillTask
 
             // Server
             { 4_00, 561 }, // Augs (Conquest) — advanced augs over enlightenment augs
@@ -484,6 +486,7 @@ namespace OracleOfDereth
             if (currentTab == 3_04) { UpdateFacility(); }
             if (currentTab == 3_05) { UpdateMarkers(); }
             if (currentTab == 3_06) { UpdateTitles(); }
+            if (currentTab == 3_07) { UpdateKillTasks(); }
 
             // Server Tab
             if (currentTab == 4_00) { UpdateConquestAugmentations(); }
