@@ -639,6 +639,7 @@
 				<page label="Quests">
 					<control progid="DecalControls.FixedLayout" clipped="">
 						<control progid="DecalControls.PushButton" name="CustomQuestAdd" left="5" top="3" width="90" height="24" text="Add" />
+						<control progid="DecalControls.PushButton" name="CustomQuestRemove" left="100" top="3" width="90" height="24" text="Remove" />
 						<control progid="DecalControls.Edit" name="CustomQuestFlagSearch" left="5" top="32" width="320" height="22" text="" />
 						<control progid="DecalControls.PushButton" name="CustomQuestSaveFlag" left="330" top="32" width="95" height="22" text="Add Flag" />
 						<control progid="DecalControls.List" name="CustomQuestFlagMatches" left="5" top="59" width="425" height="800">

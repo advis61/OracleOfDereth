@@ -24,7 +24,8 @@ namespace OracleOfDereth
         private readonly HudTextBox[] killTaskSearch = new HudTextBox[KillTaskPages.Length];
         private HudTabView killTaskNotebook;
         private int renderedKillTaskRevision = -1;
-        private HudButton addQuest, saveQuestFlag;
+        private HudButton addQuest, saveQuestFlag, removeQuest;
+        private string selectedServerQuestFlag;
         private HudTextBox questFlagQuery;
         private HudList questFlagMatches;
         private string selectedKillTask;
@@ -48,11 +49,13 @@ namespace OracleOfDereth
             tierEightTasks = LoadServerFlags("ServerTierEightTasks");
             killTaskNotebook = (HudTabView)view["KillTaskNotebook"];
             addQuest = (HudButton)view["CustomQuestAdd"];
+            removeQuest = (HudButton)view["CustomQuestRemove"];
             saveQuestFlag = (HudButton)view["CustomQuestSaveFlag"];
             questFlagQuery = (HudTextBox)view["CustomQuestFlagSearch"];
             questFlagMatches = (HudList)view["CustomQuestFlagMatches"];
             SetFlagPickerVisible(false);
             addQuest.Hit += AddQuest_Hit;
+            removeQuest.Hit += RemoveQuest_Hit;
             saveQuestFlag.Hit += SaveQuestFlag_Hit;
             questFlagQuery.Change += QuestFlagQuery_Change;
             questFlagMatches.Click += QuestFlagMatches_Click;
@@ -74,6 +77,7 @@ namespace OracleOfDereth
         private void DisposeServerQuestTools()
         {
             if (addQuest != null) addQuest.Hit -= AddQuest_Hit;
+            if (removeQuest != null) removeQuest.Hit -= RemoveQuest_Hit;
             if (saveQuestFlag != null) saveQuestFlag.Hit -= SaveQuestFlag_Hit;
             if (questFlagQuery != null) questFlagQuery.Change -= QuestFlagQuery_Change;
             if (questFlagMatches != null) questFlagMatches.Click -= QuestFlagMatches_Click;
@@ -127,6 +131,7 @@ namespace OracleOfDereth
         private void SetFlagPickerVisible(bool visible)
         {
             pickingFlag = visible;
+            removeQuest.Visible = !visible;
             questFlagQuery.Visible = visible;
             questFlagMatches.Visible = visible;
             saveQuestFlag.Visible = visible;
@@ -145,6 +150,18 @@ namespace OracleOfDereth
                 questFlagQuery.Text = "";
                 RenderFlagMatches();
             }
+        }
+
+        private void RemoveQuest_Hit(object sender, EventArgs e)
+        {
+            if (selectedServerQuestFlag == null || !trackedQuestFlags.Remove(selectedServerQuestFlag))
+            {
+                Util.Chat("Click a quest flag that you added, then click Remove.", Util.ColorPink);
+                return;
+            }
+            SaveServerFlags("ServerTrackedQuests", trackedQuestFlags);
+            selectedServerQuestFlag = null;
+            UpdateCustomQuestsList();
         }
 
         private void SaveQuestFlag_Hit(object sender, EventArgs e)
