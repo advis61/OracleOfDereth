@@ -28,7 +28,7 @@ namespace OracleOfDereth
             CantripsList.Click += CantripsList_Click;
 
             CantripsRatings = (HudStaticText)view["CantripsRatings"];
-            CantripsRatings.FontHeight = 10;   // matches the header label on every other tab
+            textStyle.SetFontHeight(CantripsRatings, 10);   // matches the header label on every other tab
 
             CantripsDisplayAll = (HudCheckBox)view["CantripsDisplayAll"];
             CantripsDisplayAll.Change += CantripsDisplayAll_Change;

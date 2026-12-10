@@ -27,6 +27,7 @@ namespace OracleOfDereth
         readonly VirindiViewService.ViewProperties properties;
         readonly VirindiViewService.ControlGroup controls;
         readonly VirindiViewService.HudView view;
+        private readonly OracleTextStyle textStyle;
 
         readonly int IconComplete = 0x60011F9;   // Green Circle
         readonly int IconNotComplete = 0x60011F8;    // Red Circle
@@ -71,6 +72,7 @@ namespace OracleOfDereth
             { 3_04, 450 }, // Hub
             { 3_05, 430 }, // Markers
             { 3_06, 560 }, // Titles (Available and Unavailable)
+            { 3_07, 450 }, // KillTask
 
             // Server
             { 4_00, 720 }, // Augs (Conquest)
@@ -114,6 +116,7 @@ namespace OracleOfDereth
             { 3_04, 485 }, // Hub
             { 3_05, 545 }, // Markers
             { 3_06, 545 }, // Titles (Available and Unavailable)
+            { 3_07, 545 }, // KillTask
 
             // Server
             { 4_00, 561 }, // Augs (Conquest) — advanced augs over enlightenment augs
@@ -132,8 +135,9 @@ namespace OracleOfDereth
             { 5_03, 580 }, // Help
         };
 
-        public MainView()
+        public MainView(OracleTextStyle textStyle)
         {
+            this.textStyle = textStyle;
             try
             {
                 // Create the view
@@ -142,6 +146,7 @@ namespace OracleOfDereth
 
                 // Display the view
                 view = new VirindiViewService.HudView(properties, controls);
+                textStyle.Track(view);
 
                 // Make the view resizable. Default max client area is the XML size, which caps
                 // how wide the Items tab can be dragged — raise it (other tabs stay width-locked
@@ -183,6 +188,7 @@ namespace OracleOfDereth
                 InitFellowship();
                 InitItems();
                 InitVGInventory();
+                InitTextOptions();
                 InitNearby();
                 InitQuests();
                 InitFavorites();
@@ -246,6 +252,7 @@ namespace OracleOfDereth
                 });
 
                 DisposeComponent(DisposeItems);
+                DisposeComponent(DisposeTextOptions);
                 DisposeComponent(DisposeVGInventory);
                 DisposeComponent(DisposeNearby);
                 DisposeComponent(DisposeFellowship);
@@ -479,6 +486,7 @@ namespace OracleOfDereth
             if (currentTab == 3_04) { UpdateFacility(); }
             if (currentTab == 3_05) { UpdateMarkers(); }
             if (currentTab == 3_06) { UpdateTitles(); }
+            if (currentTab == 3_07) { UpdateKillTasks(); }
 
             // Server Tab
             if (currentTab == 4_00) { UpdateConquestAugmentations(); }

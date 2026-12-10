@@ -1,8 +1,12 @@
-param([string]$NuGetPackageRoot, [string]$SolutionDir);
+# Compatibility entry point for older local build commands. Packaging now happens
+# after both plugin and loader have been built by the solution.
+[CmdletBinding()]
+param([string]$NuGetPackageRoot, [string]$SolutionDir, [string]$ProjectDir)
 
-If ($Env:OS -ne "" -and $Env:OS -ne $null -and $Env:OS.ToLower().Contains("windows")) {
-    "$($NuGetPackageRoot)nsis-tool\3.0.8\tools\makensis.exe $($ProjectDir)scripts\installer.nsi" | Invoke-Expression
+$buildScript = Join-Path $PSScriptRoot '..\..\scripts\Build-Oracle.ps1'
+$arguments = @{}
+if ($NuGetPackageRoot) {
+    $candidate = Join-Path $NuGetPackageRoot 'nsis-tool\3.0.8\tools\makensis.exe'
+    if (Test-Path -LiteralPath $candidate) { $arguments.MakeNsisPath = $candidate }
 }
-else {
-    "makensis $($ProjectDir)scripts\installer.nsi" | Invoke-Expression
-}
+& $buildScript @arguments

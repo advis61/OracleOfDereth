@@ -7,6 +7,7 @@ namespace OracleOfDereth
 {
     partial class MainView
     {
+        private static readonly List<int> CustomQuestTextColumns = new List<int> { 1, 2, 3, 4 };
         public HudList CustomQuestsList { get; private set; }
         public HudButton CustomQuestsRefresh { get; private set; }
 
@@ -18,23 +19,27 @@ namespace OracleOfDereth
             CustomQuestsList = (HudList)view["CustomQuestsList"];
             CustomQuestsList.Click += CustomQuestsList_Click;
             CustomQuestsList.ClearRows();
+            InitServerQuestTools();
         }
 
         private void DisposeCustomQuests()
         {
-            CustomQuestsList.Click -= CustomQuestsList_Click;
-            CustomQuestsRefresh.Hit -= QuestFlagsRefresh_Hit;
+            DisposeServerQuestTools();
+            if (CustomQuestsList != null) CustomQuestsList.Click -= CustomQuestsList_Click;
+            if (CustomQuestsRefresh != null) CustomQuestsRefresh.Hit -= QuestFlagsRefresh_Hit;
         }
 
         public void UpdateCustomQuests()
         {
             if (!QuestState.HasRequestedRefresh) { QuestFlag.Refresh(); }
+            UpdateServerQuestTools();
             UpdateCustomQuestsList();
         }
 
         private void UpdateCustomQuestsList()
         {
-            List<CustomQuest> customQuests = CustomQuest.CustomQuests.ToList();
+            if (pickingFlag) return;
+            List<CustomQuest> customQuests = TrackedServerQuests().ToList();
 
             for (int x = 0; x < customQuests.Count; x++)
             {
@@ -71,6 +76,7 @@ namespace OracleOfDereth
                 }
 
                 SetText(row, 4, customQuest.Flag);
+                AssignSelected(row, string.Equals(customQuest.Flag, selectedServerQuestFlag, StringComparison.OrdinalIgnoreCase), CustomQuestTextColumns);
             }
 
             // Trim stale rows (e.g. if the list shrinks)
@@ -79,9 +85,12 @@ namespace OracleOfDereth
 
         private void CustomQuestsList_Click(object sender, int row, int col)
         {
+            if (pickingFlag || row < 0 || row >= CustomQuestsList.RowCount) return;
             string flag = ((HudStaticText)CustomQuestsList[row][4]).Text;
+            selectedServerQuestFlag = flag;
+            UpdateCustomQuestsList();
 
-            CustomQuest customQuest = CustomQuest.CustomQuests.FirstOrDefault(x => x.Flag == flag);
+            CustomQuest customQuest = TrackedServerQuests().FirstOrDefault(x => string.Equals(x.Flag, flag, StringComparison.OrdinalIgnoreCase));
             if (customQuest == null) { return; }
 
             QuestFlag.QuestFlags.TryGetValue(flag, out QuestFlag questFlag);

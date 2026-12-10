@@ -411,6 +411,53 @@
 						</control>
 					</control>
 				</page>
+				<page label="KillTask">
+					<control progid="DecalControls.Notebook" name="KillTaskNotebook">
+						<page label="All">
+							<control progid="DecalControls.FixedLayout" clipped="">
+								<control progid="DecalControls.PushButton" name="KillTaskSelectAll" left="5" top="3" width="105" height="22" text="Select Task" />
+								<control progid="DecalControls.PushButton" name="KillTaskTierAll" left="115" top="3" width="105" height="22" text="Mark T8" />
+								<control progid="DecalControls.StaticText" name="KillTaskSearchLabelAll" left="5" top="32" width="60" height="18" text="Search" />
+								<control progid="DecalControls.Edit" name="KillTaskSearchAll" left="66" top="30" width="339" height="22" text="" />
+								<control progid="DecalControls.List" name="KillTaskListAll" left="5" top="57" width="425" height="800">
+									<column progid="DecalControls.TextColumn" name="Task" fixedwidth="215" />
+									<column progid="DecalControls.TextColumn" name="Progress" fixedwidth="65" />
+									<column progid="DecalControls.TextColumn" name="Selection" fixedwidth="75" />
+									<column progid="DecalControls.TextColumn" name="Tier" fixedwidth="38" />
+								</control>
+							</control>
+						</page>
+						<page label="T8">
+							<control progid="DecalControls.FixedLayout" clipped="">
+								<control progid="DecalControls.PushButton" name="KillTaskSelectT8" left="5" top="3" width="105" height="22" text="Select Task" />
+								<control progid="DecalControls.PushButton" name="KillTaskTierT8" left="115" top="3" width="105" height="22" text="Mark T8" />
+								<control progid="DecalControls.StaticText" name="KillTaskSearchLabelT8" left="5" top="32" width="60" height="18" text="Search" />
+								<control progid="DecalControls.Edit" name="KillTaskSearchT8" left="66" top="30" width="339" height="22" text="" />
+								<control progid="DecalControls.List" name="KillTaskListT8" left="5" top="57" width="425" height="800">
+									<column progid="DecalControls.TextColumn" name="Task" fixedwidth="215" />
+									<column progid="DecalControls.TextColumn" name="Progress" fixedwidth="65" />
+									<column progid="DecalControls.TextColumn" name="Selection" fixedwidth="75" />
+									<column progid="DecalControls.TextColumn" name="Tier" fixedwidth="38" />
+								</control>
+							</control>
+						</page>
+						<page label="Selected">
+							<control progid="DecalControls.FixedLayout" clipped="">
+								<control progid="DecalControls.PushButton" name="KillTaskSelectSelected" left="5" top="3" width="105" height="22" text="Select Task" />
+								<control progid="DecalControls.PushButton" name="KillTaskTierSelected" left="115" top="3" width="105" height="22" text="Mark T8" />
+								<control progid="DecalControls.StaticText" name="KillTaskSearchLabelSelected" left="5" top="32" width="60" height="18" text="Search" />
+								<control progid="DecalControls.Edit" name="KillTaskSearchSelected" left="66" top="30" width="339" height="22" text="" />
+								<control progid="DecalControls.List" name="KillTaskListSelected" left="5" top="57" width="425" height="800">
+									<column progid="DecalControls.TextColumn" name="Task" fixedwidth="215" />
+									<column progid="DecalControls.TextColumn" name="Progress" fixedwidth="65" />
+									<column progid="DecalControls.TextColumn" name="Selection" fixedwidth="75" />
+									<column progid="DecalControls.TextColumn" name="Tier" fixedwidth="38" />
+								</control>
+							</control>
+						</page>
+					</control>
+				</page>
+
 
 			</control>
 		</page>
@@ -525,9 +572,11 @@
 				</page>
                 <page label="Hourly">
                     <control progid="DecalControls.FixedLayout" clipped="">
-                        <control progid="DecalControls.StaticText" name="IncomeSessionText" left="5" top="5" width="320" height="24" text="Session: —"/>
-                        <control progid="DecalControls.PushButton" name="IncomeReset" left="331" top="3" width="65" height="24" text="Reset"/>
-                        <control progid="DecalControls.PushButton" name="IncomeRefresh" left="400" top="3" width="100" height="24" text="Refresh"/>
+                        <control progid="DecalControls.StaticText" name="IncomeSessionText" left="5" top="5" width="155" height="24" text="Session: —"/>
+                        <control progid="DecalControls.PushButton" name="IncomeReset" left="164" top="3" width="63" height="24" text="Reset"/>
+                        <control progid="DecalControls.PushButton" name="IncomeRefresh" left="231" top="3" width="81" height="24" text="Refresh"/>
+                        <control progid="DecalControls.PushButton" name="IncomeAddSelected" left="316" top="3" width="104" height="24" text="Add Selected"/>
+                        <control progid="DecalControls.PushButton" name="IncomeRemove" left="424" top="3" width="76" height="24" text="Remove"/>
                         <control progid="DecalControls.StaticText" name="IncomeNameHeader" left="5" top="38" width="100" height="17" text="Name"/>
                         <control progid="DecalControls.StaticText" name="IncomeTotalHeader" left="105" top="38" width="125" height="17" text="Total"/>
                         <control progid="DecalControls.StaticText" name="IncomeHourHeader" left="230" top="38" width="125" height="17" text="Per hour"/>
@@ -562,34 +611,45 @@
 						<control progid="DecalControls.PushButton" name="VGInventoryExportText" left="966" top="3" width="52" height="22" text="Text"/>
 						<control progid="DecalControls.PushButton" name="VGInventoryExportCsv" left="1022" top="3" width="52" height="22" text="CSV"/>
 						<control progid="DecalControls.PushButton" name="VGInventoryExportJson" left="1078" top="3" width="52" height="22" text="JSON"/>
+						<control progid="DecalControls.PushButton" name="OracleTextOptions" left="5" top="79" width="130" height="22" text="I&apos;m Blind"/>
+						<control progid="DecalControls.Choice" name="OracleTextSize" left="140" top="79" width="120" height="22"/>
+						<control progid="DecalControls.CheckBox" name="OracleBoldText" left="270" top="79" width="75" height="22" text="Bold"/>
 						<control progid="DecalControls.FixedLayout" name="VGInventorySubfilters" left="0" top="59" width="1135" height="16"/>
-						<control progid="DecalControls.FixedLayout" name="VGInventoryListSort" left="1" top="85" width="16" height="16"/>
-						<control progid="DecalControls.StaticText" name="VGInventoryListSortCharacter" left="19" top="81" width="142" height="17" text="Character"/>
-						<control progid="DecalControls.StaticText" name="VGInventoryListSortName" left="193" top="81" width="210" height="17" text="Item Name"/>
-						<control progid="DecalControls.StaticText" name="VGInventoryListSortCol1" left="488" top="81" width="140" height="17" text="Type"/>
-						<control progid="DecalControls.StaticText" name="VGInventoryListSortCol2" left="685" top="81" width="60" height="17" text="Effect"/>
-						<control progid="DecalControls.StaticText" name="VGInventoryListSortCol3" left="865" top="81" width="50" height="17" text="Info"/>
-						<control progid="DecalControls.StaticText" name="VGInventoryListSortCol4" left="984" top="81" width="360" height="17" text="Details"/>
-						<control progid="DecalControls.List" name="VGInventoryList" left="0" top="101" width="1920" height="2000">
-							<column progid="DecalControls.TextColumn" name="Character" fixedwidth="160" />
+						<control progid="DecalControls.FixedLayout" name="VGInventoryHeaders" left="0" top="105" width="1920" height="20">
+							<control progid="DecalControls.FixedLayout" name="VGInventoryListSort" left="1" top="0" width="16" height="16"/>
+							<control progid="DecalControls.StaticText" name="VGInventoryListSortCharacter" left="19" top="0" width="142" height="17" text="Character"/>
+							<control progid="DecalControls.StaticText" name="VGInventoryListSortName" left="193" top="0" width="210" height="17" text="Item Name"/>
+							<control progid="DecalControls.StaticText" name="VGInventoryListSortCol1" left="488" top="0" width="140" height="17" text="Type"/>
+							<control progid="DecalControls.StaticText" name="VGInventoryListSortCol2" left="685" top="0" width="60" height="17" text="Effect"/>
+							<control progid="DecalControls.StaticText" name="VGInventoryListSortCol3" left="865" top="0" width="50" height="17" text="Info"/>
+							<control progid="DecalControls.StaticText" name="VGInventoryListSortCol4" left="984" top="0" width="360" height="17" text="Details"/>
+						</control>
+						<control progid="DecalControls.List" name="VGInventoryList" left="0" top="125" width="1920" height="2000">
+							<column progid="DecalControls.TextColumn" name="Character" fixedwidth="144" />
 							<column progid="DecalControls.IconColumn" name="Icon" fixedwidth="16" />
-							<column progid="DecalControls.TextColumn" name="Name" fixedwidth="288" />
-							<column progid="DecalControls.TextColumn" name="Col1" fixedwidth="140" />
-							<column progid="DecalControls.TextColumn" name="Col2" fixedwidth="140" />
-							<column progid="DecalControls.TextColumn" name="Col3" fixedwidth="195" />
-							<column progid="DecalControls.TextColumn" name="Col4" fixedwidth="2000" />
+							<column progid="DecalControls.TextColumn" name="Name" fixedwidth="240" />
+							<column progid="DecalControls.TextColumn" name="Col1" fixedwidth="112" />
+							<column progid="DecalControls.TextColumn" name="Col2" fixedwidth="112" />
+							<column progid="DecalControls.TextColumn" name="Col3" fixedwidth="120" />
+							<column progid="DecalControls.TextColumn" name="Col4" fixedwidth="240" />
 							<column progid="DecalControls.TextColumn" name="Id" fixedwidth="1" />
 						</control>
 					</control>
 				</page>
 				<page label="Quests">
 					<control progid="DecalControls.FixedLayout" clipped="">
-						<control progid="DecalControls.PushButton" name="CustomQuestsRefresh" left="327" top="3" width="100" height="24" text="Refresh"/>
-
-						<control progid="DecalControls.StaticText" name="CustomQuestsName" left="1" top="33" width="255" height="17" text="Custom Content Quest Name"/>
-						<control progid="DecalControls.StaticText" name="CustomQuestsReady" left="315" top="33" width="55" height="17" text="Ready In"/>
-						<control progid="DecalControls.StaticText" name="CustomQuestsSolves" left="380" top="33" width="50" height="17" text="Solves"/>
-
+						<control progid="DecalControls.PushButton" name="CustomQuestAdd" left="5" top="3" width="90" height="24" text="Add" />
+						<control progid="DecalControls.PushButton" name="CustomQuestRemove" left="100" top="3" width="90" height="24" text="Remove" />
+						<control progid="DecalControls.Edit" name="CustomQuestFlagSearch" left="5" top="32" width="320" height="22" text="" />
+						<control progid="DecalControls.PushButton" name="CustomQuestSaveFlag" left="330" top="32" width="95" height="22" text="Add Flag" />
+						<control progid="DecalControls.List" name="CustomQuestFlagMatches" left="5" top="59" width="425" height="800">
+							<column progid="DecalControls.TextColumn" name="Flag" fixedwidth="175" />
+							<column progid="DecalControls.TextColumn" name="Name" fixedwidth="220" />
+						</control>
+						<control progid="DecalControls.PushButton" name="CustomQuestsRefresh" left="327" top="3" width="100" height="24" text="Refresh" />
+						<control progid="DecalControls.StaticText" name="CustomQuestsName" left="1" top="33" width="255" height="17" text="Custom Content Quest Name" />
+						<control progid="DecalControls.StaticText" name="CustomQuestsReady" left="315" top="33" width="55" height="17" text="Ready In" />
+						<control progid="DecalControls.StaticText" name="CustomQuestsSolves" left="380" top="33" width="50" height="17" text="Solves" />
 						<control progid="DecalControls.List" name="CustomQuestsList" left="0" top="53" width="430" height="800">
 							<column progid="DecalControls.IconColumn" name="Completed" fixedwidth="16" />
 							<column progid="DecalControls.TextColumn" name="Name" fixedwidth="257" />
@@ -599,6 +659,7 @@
 						</control>
 					</control>
 				</page>
+
 				<page label="Top">
 					<control progid="DecalControls.Notebook" name="TopViewNotebook">
 						<page label="Augs">

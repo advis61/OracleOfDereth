@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Decal.Adapter;
+using Decal.Adapter.Wrappers;
 using WindowsTimer = System.Windows.Forms.Timer;
 
 namespace OracleOfDereth
@@ -9,6 +12,8 @@ namespace OracleOfDereth
     {
         public static IncomeSession Session { get; private set; }
         private static IncomeMetric xp;
+        private const string DragonTrophyName = "Dragon Trophy";
+        private static readonly Dictionary<string, IncomeMetric> trackedItems = new Dictionary<string, IncomeMetric>(StringComparer.OrdinalIgnoreCase);
         private static IncomeKills kills;
         private static IncomePetKills petKills;
         private static IncomeConquestCoins conquestCoins;
@@ -35,6 +40,9 @@ namespace OracleOfDereth
                 conquestLuminance = new ConquestIncomeLuminance(luminanceMetric);
                 conquestCoins = new IncomeConquestCoins(Session.Register("Conquest Coins"));
             }
+            AddTrackedItem(DragonTrophyName);
+            foreach (string name in SettingsFile.GetSetting("HourlyTrackedItems", "").Split('\n'))
+                if (!string.IsNullOrWhiteSpace(name)) AddTrackedItem(name);
             timer = new WindowsTimer { Interval = 60000 };
             timer.Tick += SampleMinute;
             Reset();
@@ -58,9 +66,58 @@ namespace OracleOfDereth
         }
         public static void Tick()
         {
-            if (Session != null && Session.Started && CoreManager.Current.CharacterFilter.LoginStatus >= 1)
-                xp.ObserveCounter(CoreManager.Current.CharacterFilter.TotalXP);
+            if (Session == null || !Session.Started || timer == null) return;
+            var core = CoreManager.Current;
+            if (core.CharacterFilter.LoginStatus < 1) return;
+            xp.ObserveCounter(core.CharacterFilter.TotalXP);
+
+            var counts = new Dictionary<IncomeMetric, long>();
+            using (var inventory = core.WorldFilter.GetInventory())
+            {
+                foreach (WorldObject item in inventory)
+                {
+                    if (item.Name == null || !trackedItems.TryGetValue(item.Name, out var metric)) continue;
+                    counts.TryGetValue(metric, out long count);
+                    counts[metric] = count + Math.Max(1, item.Values(LongValueKey.StackCount, 1));
+                }
+            }
+            foreach (var metric in trackedItems.Values)
+                metric.ObserveCounter(counts.TryGetValue(metric, out long count) ? count : 0);
         }
+
+        private static void AddTrackedItem(string name)
+        {
+            if (!trackedItems.ContainsKey(name))
+                trackedItems.Add(name, Session.Register(name));
+        }
+
+        public static bool TrackSelectedItem(string name)
+        {
+            if (timer == null || string.IsNullOrWhiteSpace(name) || name.IndexOfAny(new[] { '\r', '\n' }) >= 0 ||
+                trackedItems.ContainsKey(name) ||
+                Session.Metrics.Any(metric => string.Equals(metric.Name, name, StringComparison.OrdinalIgnoreCase)))
+                return false;
+            AddTrackedItem(name);
+            Tick();
+            SaveTrackedItems();
+            return true;
+        }
+
+        public static bool RemoveTrackedItem(string name)
+        {
+            if (timer == null || name == null || string.Equals(name, DragonTrophyName, StringComparison.OrdinalIgnoreCase) ||
+                !trackedItems.TryGetValue(name, out var metric))
+                return false;
+            trackedItems.Remove(name);
+            Session.Remove(metric);
+            SaveTrackedItems();
+            return true;
+        }
+
+        private static void SaveTrackedItems() =>
+            SettingsFile.PutSetting("HourlyTrackedItems", string.Join("\n", trackedItems.Keys.Where(key =>
+                !string.Equals(key, DragonTrophyName, StringComparison.OrdinalIgnoreCase))));
+
         public static void UpdateVisibility(bool visible)
         {
             if (conquestLuminance == null) return;
@@ -167,6 +224,7 @@ namespace OracleOfDereth
             kills = null;
             petKills = null;
             conquestCoins = null;
+            trackedItems.Clear();
             conquestLuminance = null;
             incomeVisible = false;
             request.Clear();

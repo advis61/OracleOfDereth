@@ -16,6 +16,7 @@ namespace OracleOfDereth
         readonly VirindiViewService.ViewProperties properties;
         readonly VirindiViewService.ControlGroup controls;
         readonly VirindiViewService.HudView view;
+        private readonly OracleTextStyle textStyle;
 
         // Icon for the sortable column header (mirrors MainView's constant).
         readonly int IconSort = 0x60011F7;           // Sort Icon
@@ -60,14 +61,16 @@ namespace OracleOfDereth
         // trigger a refresh/re-request — we refresh once at the end instead.
         private ItemSubfilters tradeSubfilters;
         private bool suppressFilter = false;
-        public TradeView()
+        public TradeView(OracleTextStyle textStyle)
         {
+            this.textStyle = textStyle;
             try
             {
                 VirindiViewService.XMLParsers.Decal3XMLParser parser = new VirindiViewService.XMLParsers.Decal3XMLParser();
                 parser.ParseFromResource("OracleOfDereth.tradeView.xml", out properties, out controls);
 
                 view = new VirindiViewService.HudView(properties, controls);
+                textStyle.Track(view);
 
 
                 // Hidden until a trade opens; never shown in the Decal bar.
@@ -84,7 +87,7 @@ namespace OracleOfDereth
                 Trade.OnChanged = () => UpdateList();
 
                 TradeText = (HudStaticText)view["TradeText"];
-                TradeText.FontHeight = 10;
+                textStyle.SetFontHeight(TradeText, 10);
 
                 TradeAddButton = (HudButton)view["TradeAddButton"];
                 TradeQuantity = (HudTextBox)view["TradeQuantity"];
@@ -96,7 +99,7 @@ namespace OracleOfDereth
                 TradeWithdrawBank.Hit += WithdrawBankButton_Hit;
 
                 TradeStatusText = (HudStaticText)view["TradeStatusText"];
-                TradeStatusText.FontHeight = 8;
+                textStyle.SetFontHeight(TradeStatusText, 8);
 
                 TradeClipboard = (HudButton)view["TradeClipboard"];
                 TradeClipboard.Hit += ClipboardButton_Hit;

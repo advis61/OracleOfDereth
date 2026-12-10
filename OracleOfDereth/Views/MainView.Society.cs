@@ -15,7 +15,7 @@ namespace OracleOfDereth
         private void InitSociety()
         {
             SocietyText = (HudStaticText)view["SocietyText"];
-            SocietyText.FontHeight = 10;
+            textStyle.SetFontHeight(SocietyText, 10);
 
             SocietyRefresh = (HudButton)view["SocietyRefresh"];
             SocietyRefresh.Hit += QuestFlagsRefresh_Hit;

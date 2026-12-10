@@ -24,7 +24,7 @@ namespace OracleOfDereth
         private void InitTitles()
         {
             TitlesText = (HudStaticText)view["TitlesText"];
-            TitlesText.FontHeight = 10;
+            textStyle.SetFontHeight(TitlesText, 10);
 
             TitlesDisplayUnavailable = (HudCheckBox)view["TitlesDisplayUnavailable"];
             TitlesDisplayUnavailable.Change += TitlesDisplayUnavailable_Change;

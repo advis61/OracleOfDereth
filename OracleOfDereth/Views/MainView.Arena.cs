@@ -25,7 +25,7 @@ namespace OracleOfDereth
                 header.TextAlignment = VirindiViewService.WriteTextFormats.Center;
             ArenaList = (HudList)view["TopArenaList"];
             ArenaHeadingText = ArenaHeading.Text;
-            ArenaHeading.FontHeight = 10;
+            textStyle.SetFontHeight(ArenaHeading, 10);
             ArenaRefresh.Hit += ArenaRefresh_Hit;
             ArenaList.Click += ArenaList_Click;
             ArenaList.ClearRows();

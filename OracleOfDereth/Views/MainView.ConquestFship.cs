@@ -34,7 +34,7 @@ namespace OracleOfDereth
         private void InitConquestFship()
         {
             ConquestFshipText = (HudStaticText)view["ConquestFshipText"];
-            ConquestFshipText.FontHeight = 10;
+            textStyle.SetFontHeight(ConquestFshipText, 10);
 
             // Sortable-list indicator glyph, in the list's leading icon-column header slot.
             ConquestFshipSortIcon = new HudPictureBox();

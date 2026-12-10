@@ -21,7 +21,7 @@ namespace OracleOfDereth
         private void InitConquestExperience()
         {
             ConquestCharacterText = (HudStaticText)view["ConquestCharacterText"];
-            ConquestCharacterText.FontHeight = 10;
+            textStyle.SetFontHeight(ConquestCharacterText, 10);
 
             ConquestExperienceRefresh = (HudButton)view["ConquestExperienceRefresh"];
             ConquestExperienceRefresh.Hit += ConquestExperienceRefresh_Hit;
@@ -30,7 +30,7 @@ namespace OracleOfDereth
             ConquestSummaryList.ClearRows();
 
             ConquestBonusText = (HudStaticText)view["ConquestBonusText"];
-            ConquestBonusText.FontHeight = 10;
+            textStyle.SetFontHeight(ConquestBonusText, 10);
             ConquestBonusName = (HudStaticText)view["ConquestBonusName"];
             ConquestBonusValue = (HudStaticText)view["ConquestBonusValue"];
             ConquestBonusList = (HudList)view["ConquestBonusList"];

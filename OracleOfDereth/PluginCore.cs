@@ -176,9 +176,11 @@ namespace OracleOfDereth
 
 
                 // Initialize Views
-                mainView = new MainView();
-                targetView = new TargetView();
-                tradeView = new TradeView();
+                var textStyle = new OracleTextStyle();
+                mainView = new MainView(textStyle);
+                targetView = new TargetView(textStyle);
+                tradeView = new TradeView(textStyle);
+                textStyle.Apply();
 
                 // Initialize Other
                 VHotkey.Init();

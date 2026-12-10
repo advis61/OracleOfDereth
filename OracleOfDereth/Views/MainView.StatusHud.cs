@@ -37,21 +37,21 @@ namespace OracleOfDereth
             ProtectionText = (HudStaticText)view["ProtectionText"];
             CisText = (HudStaticText)view["CisText"];
 
-            BuffsText.FontHeight = 10;
-            BeersText.FontHeight = 10;
-            HouseText.FontHeight = 10;
-            PagesText.FontHeight = 10;
+            textStyle.SetFontHeight(BuffsText, 10);
+            textStyle.SetFontHeight(BeersText, 10);
+            textStyle.SetFontHeight(HouseText, 10);
+            textStyle.SetFontHeight(PagesText, 10);
 
-            SummoningText.FontHeight = 10;
-            LockpickText.FontHeight = 10;
-            LifeText.FontHeight = 10;
-            MeleeDText.FontHeight = 10;
+            textStyle.SetFontHeight(SummoningText, 10);
+            textStyle.SetFontHeight(LockpickText, 10);
+            textStyle.SetFontHeight(LifeText, 10);
+            textStyle.SetFontHeight(MeleeDText, 10);
 
-            RareText.FontHeight = 10;
-            DestructionText.FontHeight = 10;
-            RegenText.FontHeight = 10;
-            ProtectionText.FontHeight = 10;
-            CisText.FontHeight = 10;
+            textStyle.SetFontHeight(RareText, 10);
+            textStyle.SetFontHeight(DestructionText, 10);
+            textStyle.SetFontHeight(RegenText, 10);
+            textStyle.SetFontHeight(ProtectionText, 10);
+            textStyle.SetFontHeight(CisText, 10);
         }
 
         public void UpdateHud()
