@@ -12,6 +12,7 @@ namespace OracleOfDereth
         public HudButton IncomeReset { get; private set; }
         public HudButton IncomeRefresh { get; private set; }
         public HudList IncomeList { get; private set; }
+        private HudButton incomeAddSelected;
         private string selectedIncomeMetric;
         private static readonly List<int> IncomeColumns = new List<int> { 0, 1, 2, 3 };
         private void InitIncome()
@@ -22,6 +23,8 @@ namespace OracleOfDereth
             IncomeReset.Hit += IncomeReset_Hit;
             IncomeRefresh = (HudButton)view["IncomeRefresh"];
             IncomeRefresh.Hit += IncomeRefresh_Hit;
+            incomeAddSelected = (HudButton)view["IncomeAddSelected"];
+            incomeAddSelected.Hit += IncomeAddSelected_Hit;
             IncomeList = (HudList)view["IncomeList"];
             IncomeList.Click += IncomeList_Click;
             // Match the XML header bounds exactly instead of adding VVS's default
@@ -36,6 +39,7 @@ namespace OracleOfDereth
             if (IncomeReset != null) IncomeReset.Hit -= IncomeReset_Hit;
             if (IncomeRefresh != null) IncomeRefresh.Hit -= IncomeRefresh_Hit;
             if (IncomeList != null) IncomeList.Click -= IncomeList_Click;
+            if (incomeAddSelected != null) incomeAddSelected.Hit -= IncomeAddSelected_Hit;
             selectedIncomeMetric = null;
         }
         private void IncomeList_Click(object sender, int row, int col)
@@ -53,6 +57,18 @@ namespace OracleOfDereth
             if (Income.Refresh()) FlashButton(IncomeRefresh);
             UpdateIncome();
         }
+        private void IncomeAddSelected_Hit(object sender, EventArgs e)
+        {
+            var item = Target.GetCurrent().Item();
+            if (item == null || !Income.TrackSelectedItem(item.Name))
+            {
+                Util.Chat("Select an item that is not already tracked.", Util.ColorPink);
+                return;
+            }
+            selectedIncomeMetric = item.Name;
+            UpdateIncome();
+        }
+
         private void IncomeReset_Hit(object sender, EventArgs e)
         {
             Income.Reset();

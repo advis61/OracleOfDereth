@@ -18,23 +18,26 @@ namespace OracleOfDereth
             CustomQuestsList = (HudList)view["CustomQuestsList"];
             CustomQuestsList.Click += CustomQuestsList_Click;
             CustomQuestsList.ClearRows();
+            InitServerQuestTools();
         }
 
         private void DisposeCustomQuests()
         {
-            CustomQuestsList.Click -= CustomQuestsList_Click;
-            CustomQuestsRefresh.Hit -= QuestFlagsRefresh_Hit;
+            DisposeServerQuestTools();
+            if (CustomQuestsList != null) CustomQuestsList.Click -= CustomQuestsList_Click;
+            if (CustomQuestsRefresh != null) CustomQuestsRefresh.Hit -= QuestFlagsRefresh_Hit;
         }
 
         public void UpdateCustomQuests()
         {
             if (!QuestState.HasRequestedRefresh) { QuestFlag.Refresh(); }
             UpdateCustomQuestsList();
+            UpdateServerQuestTools();
         }
 
         private void UpdateCustomQuestsList()
         {
-            List<CustomQuest> customQuests = CustomQuest.CustomQuests.ToList();
+            List<CustomQuest> customQuests = TrackedServerQuests().ToList();
 
             for (int x = 0; x < customQuests.Count; x++)
             {
@@ -81,7 +84,7 @@ namespace OracleOfDereth
         {
             string flag = ((HudStaticText)CustomQuestsList[row][4]).Text;
 
-            CustomQuest customQuest = CustomQuest.CustomQuests.FirstOrDefault(x => x.Flag == flag);
+            CustomQuest customQuest = TrackedServerQuests().FirstOrDefault(x => string.Equals(x.Flag, flag, StringComparison.OrdinalIgnoreCase));
             if (customQuest == null) { return; }
 
             QuestFlag.QuestFlags.TryGetValue(flag, out QuestFlag questFlag);

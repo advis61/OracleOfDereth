@@ -525,9 +525,10 @@
 				</page>
                 <page label="Hourly">
                     <control progid="DecalControls.FixedLayout" clipped="">
-                        <control progid="DecalControls.StaticText" name="IncomeSessionText" left="5" top="5" width="320" height="24" text="Session: —"/>
-                        <control progid="DecalControls.PushButton" name="IncomeReset" left="331" top="3" width="65" height="24" text="Reset"/>
-                        <control progid="DecalControls.PushButton" name="IncomeRefresh" left="400" top="3" width="100" height="24" text="Refresh"/>
+                        <control progid="DecalControls.StaticText" name="IncomeSessionText" left="5" top="5" width="205" height="24" text="Session: —"/>
+                        <control progid="DecalControls.PushButton" name="IncomeReset" left="218" top="3" width="65" height="24" text="Reset"/>
+                        <control progid="DecalControls.PushButton" name="IncomeRefresh" left="287" top="3" width="100" height="24" text="Refresh"/>
+                        <control progid="DecalControls.PushButton" name="IncomeAddSelected" left="391" top="3" width="109" height="24" text="Add Selected"/>
                         <control progid="DecalControls.StaticText" name="IncomeNameHeader" left="5" top="38" width="100" height="17" text="Name"/>
                         <control progid="DecalControls.StaticText" name="IncomeTotalHeader" left="105" top="38" width="125" height="17" text="Total"/>
                         <control progid="DecalControls.StaticText" name="IncomeHourHeader" left="230" top="38" width="125" height="17" text="Per hour"/>
@@ -588,20 +589,69 @@
 					</control>
 				</page>
 				<page label="Quests">
-					<control progid="DecalControls.FixedLayout" clipped="">
-						<control progid="DecalControls.PushButton" name="CustomQuestsRefresh" left="327" top="3" width="100" height="24" text="Refresh"/>
-
-						<control progid="DecalControls.StaticText" name="CustomQuestsName" left="1" top="33" width="255" height="17" text="Custom Content Quest Name"/>
-						<control progid="DecalControls.StaticText" name="CustomQuestsReady" left="315" top="33" width="55" height="17" text="Ready In"/>
-						<control progid="DecalControls.StaticText" name="CustomQuestsSolves" left="380" top="33" width="50" height="17" text="Solves"/>
-
-						<control progid="DecalControls.List" name="CustomQuestsList" left="0" top="53" width="430" height="800">
-							<column progid="DecalControls.IconColumn" name="Completed" fixedwidth="16" />
-							<column progid="DecalControls.TextColumn" name="Name" fixedwidth="257" />
-							<column progid="DecalControls.TextColumn" name="Ready" fixedwidth="80" />
-							<column progid="DecalControls.TextColumn" name="Solves" fixedwidth="30" />
-							<column progid="DecalControls.TextColumn" name="QuestFlag" fixedwidth="100" />
-						</control>
+					<control progid="DecalControls.Notebook" name="ServerQuestNotebook">
+						<page label="Tracked">
+							<control progid="DecalControls.FixedLayout" clipped="">
+								<control progid="DecalControls.PushButton" name="CustomQuestAdd" left="5" top="3" width="90" height="24" text="Add" />
+								<control progid="DecalControls.Edit" name="CustomQuestFlagSearch" left="5" top="32" width="320" height="22" text="" />
+								<control progid="DecalControls.PushButton" name="CustomQuestSaveFlag" left="330" top="32" width="95" height="22" text="Add Flag" />
+								<control progid="DecalControls.List" name="CustomQuestFlagMatches" left="5" top="59" width="425" height="800">
+									<column progid="DecalControls.TextColumn" name="Flag" fixedwidth="175" />
+									<column progid="DecalControls.TextColumn" name="Name" fixedwidth="220" />
+								</control>
+								<control progid="DecalControls.PushButton" name="CustomQuestsRefresh" left="327" top="3" width="100" height="24" text="Refresh" />
+								<control progid="DecalControls.StaticText" name="CustomQuestsName" left="1" top="33" width="255" height="17" text="Custom Content Quest Name" />
+								<control progid="DecalControls.StaticText" name="CustomQuestsReady" left="315" top="33" width="55" height="17" text="Ready In" />
+								<control progid="DecalControls.StaticText" name="CustomQuestsSolves" left="380" top="33" width="50" height="17" text="Solves" />
+								<control progid="DecalControls.List" name="CustomQuestsList" left="0" top="53" width="430" height="800">
+									<column progid="DecalControls.IconColumn" name="Completed" fixedwidth="16" />
+									<column progid="DecalControls.TextColumn" name="Name" fixedwidth="257" />
+									<column progid="DecalControls.TextColumn" name="Ready" fixedwidth="80" />
+									<column progid="DecalControls.TextColumn" name="Solves" fixedwidth="30" />
+									<column progid="DecalControls.TextColumn" name="QuestFlag" fixedwidth="100" />
+								</control>
+							</control>
+						</page>
+						<page label="KillTask">
+							<control progid="DecalControls.Notebook" name="KillTaskNotebook">
+								<page label="All">
+									<control progid="DecalControls.FixedLayout" clipped="">
+										<control progid="DecalControls.PushButton" name="KillTaskSelectAll" left="5" top="3" width="105" height="22" text="Select Task" />
+										<control progid="DecalControls.PushButton" name="KillTaskTierAll" left="115" top="3" width="105" height="22" text="Mark T8" />
+										<control progid="DecalControls.List" name="KillTaskListAll" left="5" top="31" width="425" height="800">
+											<column progid="DecalControls.TextColumn" name="Task" fixedwidth="215" />
+											<column progid="DecalControls.TextColumn" name="Progress" fixedwidth="65" />
+											<column progid="DecalControls.TextColumn" name="Selection" fixedwidth="75" />
+											<column progid="DecalControls.TextColumn" name="Tier" fixedwidth="38" />
+										</control>
+									</control>
+								</page>
+								<page label="T8">
+									<control progid="DecalControls.FixedLayout" clipped="">
+										<control progid="DecalControls.PushButton" name="KillTaskSelectT8" left="5" top="3" width="105" height="22" text="Select Task" />
+										<control progid="DecalControls.PushButton" name="KillTaskTierT8" left="115" top="3" width="105" height="22" text="Mark T8" />
+										<control progid="DecalControls.List" name="KillTaskListT8" left="5" top="31" width="425" height="800">
+											<column progid="DecalControls.TextColumn" name="Task" fixedwidth="215" />
+											<column progid="DecalControls.TextColumn" name="Progress" fixedwidth="65" />
+											<column progid="DecalControls.TextColumn" name="Selection" fixedwidth="75" />
+											<column progid="DecalControls.TextColumn" name="Tier" fixedwidth="38" />
+										</control>
+									</control>
+								</page>
+								<page label="Selected">
+									<control progid="DecalControls.FixedLayout" clipped="">
+										<control progid="DecalControls.PushButton" name="KillTaskSelectSelected" left="5" top="3" width="105" height="22" text="Select Task" />
+										<control progid="DecalControls.PushButton" name="KillTaskTierSelected" left="115" top="3" width="105" height="22" text="Mark T8" />
+										<control progid="DecalControls.List" name="KillTaskListSelected" left="5" top="31" width="425" height="800">
+											<column progid="DecalControls.TextColumn" name="Task" fixedwidth="215" />
+											<column progid="DecalControls.TextColumn" name="Progress" fixedwidth="65" />
+											<column progid="DecalControls.TextColumn" name="Selection" fixedwidth="75" />
+											<column progid="DecalControls.TextColumn" name="Tier" fixedwidth="38" />
+										</control>
+									</control>
+								</page>
+							</control>
+						</page>
 					</control>
 				</page>
 				<page label="Top">
