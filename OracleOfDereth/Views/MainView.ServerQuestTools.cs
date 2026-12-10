@@ -263,6 +263,33 @@ namespace OracleOfDereth
             if (row < 0 || row >= visibleKillTasks.Count) return;
             selectedKillTask = visibleKillTasks[row];
             RenderKillTasks();
+            ShowKillTaskDirections(selectedKillTask);
+        }
+
+        private void ShowKillTaskDirections(string flag)
+        {
+            var custom = CustomQuest.CustomQuests.FirstOrDefault(quest =>
+                string.Equals(quest.Flag, flag, StringComparison.OrdinalIgnoreCase));
+            var catalog = QuestCatalog.Quests.FirstOrDefault(quest =>
+                string.Equals(quest.Flag, flag, StringComparison.OrdinalIgnoreCase));
+            string directions = !string.IsNullOrWhiteSpace(custom?.Hint) ? custom.Hint : catalog?.Hint;
+            string title = $"{FlagName(flag)} [{flag}]";
+            string info = catalog?.Info;
+            if (!string.IsNullOrWhiteSpace(directions))
+            {
+                string details = string.IsNullOrWhiteSpace(info) ? directions : $"{info} {directions}";
+                Util.ThinkQuestDirections($"{title}: {details}", directions);
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(info) && QuestFlag.QuestFlags.TryGetValue(flag, out var discovered))
+                info = discovered.Description;
+            string url = !string.IsNullOrWhiteSpace(custom?.Url) ? custom.Url : catalog?.Url;
+            string message = string.IsNullOrWhiteSpace(info)
+                ? $"{title}: No flagging or hunting directions recorded."
+                : $"{title}: {info} No route coordinates recorded.";
+            if (string.IsNullOrWhiteSpace(url)) Util.Think(message);
+            else Util.ThinkQuestUrl($"{message} {url}", url);
         }
 
         private void KillTaskSelect_Hit(object sender, EventArgs e) =>
